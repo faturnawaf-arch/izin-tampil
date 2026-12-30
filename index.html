@@ -1,141 +1,265 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catatan Harian</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catat Keuangan</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: #f0f4f8;
+      background: #0f172a;
+      color: #e2e8f0;
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 40px 16px;
+      padding: 32px 16px;
     }
-    .container {
-      background: #fff;
+    .app {
       width: 100%;
-      max-width: 480px;
-      padding: 28px;
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,.1);
+      max-width: 520px;
+      background: #1e293b;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.4);
       height: fit-content;
     }
-    h1 { font-size: 22px; margin-bottom: 20px; color: #1e293b; }
-    .input-row { display: flex; gap: 8px; margin-bottom: 16px; }
-    input {
-      flex: 1;
-      padding: 12px 14px;
-      border: 1px solid #cbd5e1;
+    h1 { font-size: 20px; margin-bottom: 4px; }
+    .sub { color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
+
+    /* Kartu saldo */
+    .balance {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .balance .label { font-size: 13px; opacity: .85; }
+    .balance .amount { font-size: 28px; font-weight: 700; margin-top: 4px; }
+    .balance .row {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .balance .row div span { display: block; opacity: .8; }
+
+    /* Form input */
+    .form { display: grid; gap: 10px; margin-bottom: 20px; }
+    .form-row { display: flex; gap: 10px; }
+    input, select, button {
+      font-family: inherit;
+      font-size: 14px;
       border-radius: 10px;
-      font-size: 15px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 11px 12px;
       outline: none;
     }
-    input:focus { border-color: #3b82f6; }
+    input:focus, select:focus { border-color: #3b82f6; }
+    input[type=number] { flex: 1; }
+    select { flex: 1; }
     button.add {
-      padding: 12px 20px;
       background: #3b82f6;
-      color: #fff;
       border: none;
-      border-radius: 10px;
+      color: #fff;
       font-weight: 600;
       cursor: pointer;
     }
     button.add:hover { background: #2563eb; }
-    ul { list-style: none; }
+
+    /* Filter */
+    .filters { display: flex; gap: 8px; margin-bottom: 14px; }
+    .filters button {
+      flex: 1;
+      cursor: pointer;
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 8px;
+      font-size: 13px;
+    }
+    .filters button.active {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    /* List transaksi */
+    ul { list-style: none; display: grid; gap: 8px; }
     li {
       display: flex;
       align-items: center;
       gap: 10px;
+      background: #0f172a;
       padding: 12px;
-      background: #f8fafc;
       border-radius: 10px;
-      margin-bottom: 8px;
+      font-size: 14px;
     }
-    li.done span { text-decoration: line-through; color: #94a3b8; }
-    li span { flex: 1; color: #334155; word-break: break-word; }
-    li input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; }
+    li .icon { font-size: 18px; }
+    li .info { flex: 1; }
+    li .cat { font-size: 12px; color: #94a3b8; }
+    li .amt { font-weight: 600; }
+    li .amt.income { color: #34d399; }
+    li .amt.expense { color: #f87171; }
     li button.del {
       background: transparent;
       border: none;
-      color: #ef4444;
+      color: #64748b;
       cursor: pointer;
-      font-size: 18px;
-      line-height: 1;
+      font-size: 16px;
     }
-    .empty { text-align: center; color: #94a3b8; padding: 20px; }
+    .empty { text-align: center; color: #64748b; padding: 24px; font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>📝 Catatan Harian</h1>
-    <div class="input-row">
-      <input id="input" placeholder="Tulis sesuatu..." maxlength="100">
-      <button class="add" onclick="add()">Tambah</button>
+  <div class="app">
+    <h1>💰 Catat Keuangan</h1>
+    <p class="sub">Pemasukan & pengeluaran harian</p>
+
+    <!-- Ringkasan saldo -->
+    <div class="balance">
+      <div class="label">Saldo</div>
+      <div class="amount" id="balance">Rp 0</div>
+      <div class="row">
+        <div><span>Pemasukan</span><strong id="totalIncome">Rp 0</strong></div>
+        <div><span>Pengeluaran</span><strong id="totalExpense">Rp 0</strong></div>
+      </div>
     </div>
+
+    <!-- Form tambah transaksi -->
+    <div class="form">
+      <div class="form-row">
+        <input type="number" id="amount" placeholder="Nominal" min="1" />
+        <select id="type">
+          <option value="expense">Pengeluaran</option>
+          <option value="income">Pemasukan</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <select id="category">
+          <option value="Makan">🍔 Makan</option>
+          <option value="Transport">🚌 Transport</option>
+          <option value="Belanja">🛒 Belanja</option>
+          <option value="Gaji">💼 Gaji</option>
+          <option value="Lainnya">📦 Lainnya</option>
+        </select>
+        <button class="add" onclick="addTransaction()">Tambah</button>
+      </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="filters">
+      <button class="active" onclick="setFilter('all', this)">Semua</button>
+      <button onclick="setFilter('income', this)">Pemasukan</button>
+      <button onclick="setFilter('expense', this)">Pengeluaran</button>
+    </div>
+
+    <!-- Daftar transaksi -->
     <ul id="list"></ul>
   </div>
 
   <script>
-    const input = document.getElementById('input');
-    const list = document.getElementById('list');
-    let todos = JSON.parse(localStorage.getItem('todos') || '[]');
+    // ==== STATE ====
+    // Ambil data dari localStorage, kalau belum ada pakai array kosong
+    let transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+    let currentFilter = 'all';
 
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c => (
-        {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
-      ));
+    // ==== HELPER: format angka jadi Rupiah ====
+    function formatRp(num) {
+      return 'Rp ' + num.toLocaleString('id-ID');
     }
 
-    function render() {
-      list.innerHTML = '';
-      if (todos.length === 0) {
-        list.innerHTML = '<div class="empty">Belum ada catatan 🗒️</div>';
+    // ==== SIMPAN KE LOCALSTORAGE ====
+    function save() {
+      localStorage.setItem('transactions', JSON.stringify(transactions));
+    }
+
+    // ==== TAMBAH TRANSAKSI ====
+    function addTransaction() {
+      const amountInput = document.getElementById('amount');
+      const amount = Number(amountInput.value);
+
+      // Validasi: nominal harus lebih dari 0
+      if (!amount || amount <= 0) {
+        alert('Nominal harus lebih dari 0');
         return;
       }
-      todos.forEach((t, i) => {
+
+      transactions.unshift({
+        id: Date.now(),                 // id unik sederhana
+        amount,
+        type: document.getElementById('type').value,
+        category: document.getElementById('category').value,
+        date: new Date().toLocaleDateString('id-ID')
+      });
+
+      amountInput.value = '';
+      save();
+      render();
+    }
+
+    // ==== HAPUS TRANSAKSI ====
+    function del(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      save();
+      render();
+    }
+
+    // ==== GANTI FILTER ====
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filters button')
+        .forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    // ==== RENDER SEMUA (ringkasan + list) ====
+    function render() {
+      // Hitung total
+      let income = 0, expense = 0;
+      transactions.forEach(t => {
+        if (t.type === 'income') income += t.amount;
+        else expense += t.amount;
+      });
+
+      document.getElementById('totalIncome').textContent = formatRp(income);
+      document.getElementById('totalExpense').textContent = formatRp(expense);
+      document.getElementById('balance').textContent = formatRp(income - expense);
+
+      // Filter data
+      const filtered = transactions.filter(t =>
+        currentFilter === 'all' ? true : t.type === currentFilter
+      );
+
+      // Render list
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="empty">Belum ada transaksi</div>';
+        return;
+      }
+
+      filtered.forEach(t => {
         const li = document.createElement('li');
-        if (t.done) li.classList.add('done');
         li.innerHTML = `
-          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggle(${i})">
-          <span>${escapeHtml(t.text)}</span>
-          <button class="del" onclick="del(${i})">✕</button>
+          <span class="icon">${t.type === 'income' ? '⬆️' : '⬇️'}</span>
+          <div class="info">
+            <div>${t.category}</div>
+            <div class="cat">${t.date}</div>
+          </div>
+          <div class="amt ${t.type}">
+            ${t.type === 'income' ? '+' : '-'} ${formatRp(t.amount)}
+          </div>
+          <button class="del" onclick="del(${t.id})">✕</button>
         `;
         list.appendChild(li);
       });
     }
 
-    function add() {
-      const text = input.value.trim();
-      if (!text) return;
-      todos.push({ text, done: false });
-      input.value = '';
-      save();
-      render();
-    }
-
-    function toggle(i) {
-      todos[i].done = !todos[i].done;
-      save();
-      render();
-    }
-
-    function del(i) {
-      todos.splice(i, 1);
-      save();
-      render();
-    }
-
-    function save() {
-      localStorage.setItem('todos', JSON.stringify(todos));
-    }
-
-    input.addEventListener('keydown', e => {
-      if (e.key === 'Enter') add();
-    });
-
+    // Render pertama kali pas halaman dibuka
     render();
   </script>
 </body>
