@@ -1,29 +1,22 @@
-# Mini FPS — Raycaster v2
+# 🎡 IQ Roulette — Knowledge Battle
 
-Game FPS sederhana berbasis raycasting (ala Wolfenstein 3D), dibuat dengan HTML, CSS, dan JavaScript murni — tanpa library.
+Game edukasi dengan 2 mode:
+- **Roulette Knowledge** — spin dan dapetin fun fact random
+- **IQ Battle** — 2 pemain / vs AI, jawab soal esai dengan penilaian typo (Levenshtein) dan timer
 
 ## Fitur
-- Raycasting 3D tampilan pseudo-3D
-- Mouse look (Pointer Lock)
-- WASD / panah untuk gerak & strafe
-- Tembak dengan suara (Web Audio API)
-- Target musuh gerak + butuh 2 tembakan
-- Respawn musuh otomatis
-- High score tersimpan di localStorage
-- Muzzle flash & minimap
-
-## Cara main
-- Klik **MULAI**
-- **WASD**: gerak & strafe
-- **Mouse**: muter pandangan
-- **Klik kiri / Spasi**: tembak
-- **ESC**: lepas kursor
+- 50 soal campuran (logika, matematika, sains, bahasa, umum)
+- Penilaian typo: nilai = skor × persentase kemiripan; <50% dianggap salah
+- Timer 15 detik/soal + bonus kecepatan
+- Mode 2 pemain lokal & vs AI
+- Roulette fun fact acak
 
 ## Struktur
-- `index.html` — kerangka halaman
-- `css/style.css` — tampilan
-- `js/app.js` — logika game
-- `README.md` — dokumentasi
+- `index.html`
+- `css/style.css`
+- `js/questions.js`
+- `js/app.js`
+- `README.md`
 
 ## Live Demo
-https://faturnawaf-arch.github.io/izin-tampil/
+https://USERNAME.github.io/iq-roulette/
