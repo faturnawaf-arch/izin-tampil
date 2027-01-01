@@ -3,20 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini FPS — Raycaster</title>
+  <title>Mini FPS — Raycaster v2</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="hud">
     <div>SKOR: <span id="score">0</span></div>
     <div>AMMO: <span id="ammo">10</span></div>
+    <div>HIGH: <span id="highscore">0</span></div>
   </div>
 
   <canvas id="game"></canvas>
 
   <div id="overlay">
-    <h2>🎯 MINI FPS</h2>
-    <p>WASD / panah = gerak & muter<br>Klik / Spasi = tembak<br>Klik layar buat mulai</p>
+    <h2>🎯 MINI FPS v2</h2>
+    <p>
+      <b>WASD</b> = gerak &nbsp;|&nbsp; <b>Mouse</b> = muter pandangan<br>
+      <b>Klik kiri / Spasi</b> = tembak &nbsp;|&nbsp; <b>ESC</b> = lepas kursor<br>
+      Klik <b>MULAI</b> buat main
+    </p>
     <button id="startBtn">MULAI</button>
   </div>
 
